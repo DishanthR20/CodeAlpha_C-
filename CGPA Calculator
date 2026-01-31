@@ -1,0 +1,122 @@
+#include <iostream>
+#include <iomanip>
+using namespace std;
+
+bool isValidGrade(float grade) {
+    return grade >= 0 && grade <= 10;
+}
+
+bool isValidCredit(float credit) {
+    return credit > 0 && credit <= 6;
+}
+
+int main() {
+    int semesters = 0, choice;
+    float semesterGPA[10], semesterCredits[10];
+
+    do {
+        cout << "\n---------------------------------\n";
+        cout << "CGPA CALCULATOR MENU\n";
+        cout << "---------------------------------\n";
+        cout << "1. Enter Semester Details\n";
+        cout << "2. Display Report Card\n";
+        cout << "3. Calculate Overall CGPA\n";
+        cout << "4. Exit\n";
+        cout << "Enter your choice: ";
+        cin >> choice;
+
+        switch (choice) {
+
+        case 1: {
+            cout << "\nEnter number of semesters: ";
+            cin >> semesters;
+
+            for (int s = 0; s < semesters; s++) {
+                int courses;
+                float totalCredits = 0, totalGradePoints = 0;
+
+                cout << "\nSemester " << s + 1 << "\n";
+                cout << "Enter number of courses: ";
+                cin >> courses;
+
+                for (int c = 0; c < courses; c++) {
+                    float grade, credit;
+
+                    do {
+                        cout << "Course " << c + 1 << " Grade (0-10): ";
+                        cin >> grade;
+                        if (!isValidGrade(grade))
+                            cout << "Invalid grade. Enter value between 0 and 10.\n";
+                    } while (!isValidGrade(grade));
+
+                    do {
+                        cout << "Course " << c + 1 << " Credits (1-6): ";
+                        cin >> credit;
+                        if (!isValidCredit(credit))
+                            cout << "Invalid credits. Enter value between 1 and 6.\n";
+                    } while (!isValidCredit(credit));
+
+                    totalCredits += credit;
+                    totalGradePoints += grade * credit;
+                }
+
+                semesterCredits[s] = totalCredits;
+                semesterGPA[s] = totalGradePoints / totalCredits;
+
+                cout << "Semester " << s + 1 << " GPA recorded successfully.\n";
+            }
+            break;
+        }
+
+        case 2:
+            if (semesters == 0) {
+                cout << "\nNo semester data available.\n";
+            } else {
+                cout << "\n---------------------------------\n";
+                cout << "REPORT CARD\n";
+                cout << "---------------------------------\n";
+                cout << left << setw(12) << "Semester"
+                     << setw(12) << "Credits"
+                     << setw(12) << "GPA" << "\n";
+
+                for (int i = 0; i < semesters; i++) {
+                    cout << left << setw(12) << i + 1
+                         << setw(12) << semesterCredits[i]
+                         << setw(12) << fixed << setprecision(2)
+                         << semesterGPA[i] << "\n";
+                }
+            }
+            break;
+
+        case 3:
+            if (semesters == 0) {
+                cout << "\nEnter semester details first.\n";
+            } else {
+                float totalCredits = 0, weightedGPA = 0;
+
+                for (int i = 0; i < semesters; i++) {
+                    totalCredits += semesterCredits[i];
+                    weightedGPA += semesterGPA[i] * semesterCredits[i];
+                }
+
+                float cgpa = weightedGPA / totalCredits;
+
+                cout << "\n---------------------------------\n";
+                cout << "FINAL CGPA\n";
+                cout << "---------------------------------\n";
+                cout << "Overall CGPA: " << fixed << setprecision(2) << cgpa << "\n";
+            }
+            break;
+
+        case 4:
+            cout << "\nProgram terminated successfully.\n";
+            break;
+
+        default:
+            cout << "\nInvalid choice. Please try again.\n";
+        }
+
+    } while (choice != 4);
+
+    return 0;
+}
